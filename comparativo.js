@@ -4,6 +4,7 @@
    - Ao vivo (padrao do portal): o periodo anterior vem da funcao report-prev, pedida junto com o report-range.
    - Foto salva (quando o ao vivo falha, ou cliente so de Google): vem das linhas "ANT,..." do relatorio.
    Sem dado anterior confiavel, o card fica sem seta (nunca seta chutada).
+   Liberacao: o admin ve as setas em todos os clientes; o cliente so ve se portal_clients.comparativo = true.
    Este arquivo so ACRESCENTA as setas. Unica correcao de numero: taxa em % no total aparecia arredondada (2,4% virava 2). */
 (function(){
   try{
@@ -30,6 +31,8 @@
     var PM=null,PD=null;   // modelo anterior / atual usados na pintura em curso
 
     function cid(){try{return (typeof CLIENT!=='undefined'&&CLIENT&&CLIENT.id)||'';}catch(e){return '';}}
+    // quem ve as setas: o admin (em qualquer cliente) e o cliente que estiver liberado no cadastro
+    function liberado(){try{if(typeof IS_ADMIN!=='undefined'&&IS_ADMIN)return true;return !!(typeof CLIENT!=='undefined'&&CLIENT&&CLIENT.comparativo===true);}catch(e){return false;}}
     function selNow(){try{return String(REP._sel||REP.range||'30');}catch(e){return '30';}}
     function antDay(o){return new Date(Date.now()-o*864e5).toISOString().slice(0,10);}
     function antDiff(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5);}
@@ -110,7 +113,7 @@
 
     /* --- periodo anterior AO VIVO (report-prev), com cache curto --- */
     function ensurePrev(p){
-      var c0=cid();if(!p||!c0)return null;
+      var c0=cid();if(!p||!c0||!liberado())return null;
       if(String(p.preset||'')==='hoje')return null;          // dia pela metade nao se compara
       var k=c0+'|'+JSON.stringify(p),e=PREV[k],now=Date.now();
       if(e&&now-e.t<(e.fail?60000:300000))return e;
@@ -186,7 +189,7 @@
     /* --- pinta as setas nos cards que ja estao na tela --- */
     function decorate(){
       try{
-        var box=document.getElementById('repContent');if(!box)return;
+        var box=document.getElementById('repContent');if(!box||!liberado())return;
         var cli=document.body.classList.contains('cli-ui'),sec,src;
         if(cli){
           sec=REP.cliSec||'geral';
@@ -214,7 +217,7 @@
 
     /* --- cards da loja (Nuvemshop): N dias anteriores = (ultimos 2N dias) - (ultimos N dias) --- */
     function semCardLoja(){try{return CLIENT.slug==='sydra'||String(CLIENT.id)==='06b0c919-1d58-4a00-add5-17bc738a92a9';}catch(e){return true;}}
-    function lojaDias(){try{var N=parseInt(REP.range,10)||30;return (CLIENT&&CLIENT.nuvemshop_store_id&&!semCardLoja()&&/^\d+$/.test(selNow())&&N<=60)?N:0;}catch(e){return 0;}}
+    function lojaDias(){try{var N=parseInt(REP.range,10)||30;return (liberado()&&CLIENT&&CLIENT.nuvemshop_store_id&&!semCardLoja()&&/^\d+$/.test(selNow())&&N<=60)?N:0;}catch(e){return 0;}}
     function lojaPer(){var N=lojaDias();return N?{since:antDay(2*N-1),until:antDay(N)}:null;}
     function lojaCall(days){
       try{
