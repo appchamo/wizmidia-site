@@ -478,3 +478,6 @@ window.renderAutomacoes=async function(box,ctx){
     }
   }catch(e){}
 })();
+
+// carrega o módulo das setas de comparação com o período anterior (comparativo.js)
+(function(){try{if(document.querySelector('script[src="/comparativo.js"]'))return;var s=document.createElement('script');s.src='/comparativo.js';document.head.appendChild(s);}catch(e){}})();
