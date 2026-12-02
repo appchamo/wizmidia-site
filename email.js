@@ -91,7 +91,7 @@ function css(){
  '.em-chk{display:flex;align-items:center;gap:8px;font-size:14px}.em-chk input{width:auto}'+
  '.em-save{font-size:12px;color:var(--c-mut,#8b98a5);margin-left:auto}'+
  '.em-msg{margin-top:10px;font-size:13.5px;display:none}.em-msg.ok{color:#0a8f6d;display:block}.em-msg.err{color:#c33;display:block}'+
- '.em-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.em-tbl th,.em-tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--c-line,#eee)}.em-tbl th{color:var(--c-mut,#8b98a5);font-weight:600}';
+ '.em-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:360px;overflow:auto;padding:2px}.em-pi{position:relative;border:1px solid var(--c-line,#e3e7ee);border-radius:10px;padding:8px;cursor:pointer;background:var(--c-bg2,#fff);display:flex;gap:8px;align-items:center;font-size:12.5px;line-height:1.3}.em-pi:hover{border-color:var(--accent)}.em-pi.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}.em-pi img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#f3f3f3}.em-pi b{display:block;font-weight:600}.em-pi .em-n{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}.em-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.em-tbl th,.em-tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--c-line,#eee)}.em-tbl th{color:var(--c-mut,#8b98a5);font-weight:600}';
  document.head.appendChild(s);
 }
 var LOCKICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
@@ -167,7 +167,7 @@ window.renderEmail=async function(box,ctx){
      '<div class="em-f"><label>Texto do corpo (opcional)</label><textarea id="cBody"></textarea></div>'+
      '<div class="em-grid"><div class="em-f"><label>Cupom (opcional)</label><input id="cCoupon"></div><div class="em-f"><label>Desconto % (opcional)</label><input id="cDisc" type="number"></div></div>'+
      '<div class="em-grid"><div class="em-f"><label class="em-chk"><input type="checkbox" id="cProds"> Mostrar 4 produtos da loja</label></div><div class="em-f"><label>Banner do topo (opcional)</label><input id="cBanner" type="file" accept="image/*"><div class="em-hint" id="cBannerHint" style="display:none;margin:4px 0 0">Este modelo já tem um banner. Só escolha outro se quiser trocar.</div><button type="button" class="em-btn" id="cBannerClear" style="margin-top:6px;font-size:12px;padding:6px 10px;display:none">✕ remover banner</button></div></div>'+
-     '<div class="em-row"><button class="em-btn pri" id="cGen">Gerar prévia</button><span class="em-save" id="cState"></span></div>'+
+     '<div class="em-f" id="cPickWrap" style="display:none"><label>Quais produtos aparecem no e-mail (marque até 4, na ordem que você clicar)</label><input id="cPickQ" placeholder="buscar produto…" style="margin-bottom:8px"><div id="cPick" class="em-pick"></div><div class="em-hint" id="cPickHint"></div></div>'+'<div class="em-row"><button class="em-btn pri" id="cGen">Gerar prévia</button><span class="em-save" id="cState"></span></div>'+
      '<div id="cPrev" style="margin-top:12px"></div>'+
      '<div class="em-row" style="border-top:1px solid var(--c-line,#eee);padding-top:14px;margin-top:16px"><input id="cTestTo" placeholder="e-mail p/ teste (opcional)" style="width:230px;background:var(--c-bg2,#fff);border:1px solid var(--c-line,#e3e7ee);border-radius:10px;padding:10px 12px;font-size:14px;color:inherit;font-family:inherit"><button class="em-btn" id="cTest">Enviar teste</button><button class="em-btn pri" id="cSend">Enviar campanha</button><button class="em-btn" id="cSched">Agendar em lotes (250/dia)</button></div>'+
      '<div class="em-msg" id="cMsg"></div>'+
@@ -351,7 +351,28 @@ window.renderEmail=async function(box,ctx){
  var genHtml=null;
  function fileB64(f){return new Promise(function(res){var rd=new FileReader();rd.onload=function(){res(String(rd.result).split(',')[1]||'');};rd.readAsDataURL(f);});}
  var curPreset=null;
- function applyKind(k){var d=Object.assign({},KINDS[k]||KINDS.generico,presetFor(CLI,k)||{});curPreset=d;document.getElementById('cSubj').value=d.subject;document.getElementById('cHead').value=d.headline;document.getElementById('cSub').value=d.sub;document.getElementById('cBody').value=d.body;document.getElementById('cCoupon').value=d.coupon;document.getElementById('cDisc').value=d.discount||'';document.getElementById('cCta').value=d.cta;document.getElementById('cProds').checked=!!d.products;var ut=document.getElementById('cUtm');if(ut)ut.value=d.utm||(k+'-'+new Date().toISOString().slice(0,7)).toLowerCase();var bh=document.getElementById('cBannerHint');if(bh)bh.style.display=d.bannerUrl?'':'none';if(d.seg&&SEGS&&SEGS[d.seg]){var ss=document.getElementById('emSeg')||document.getElementById('emList');if(ss){var want=String(SEGS[d.seg]);var has=Array.prototype.some.call(ss.options,function(o){return o.value===want;});if(has){ss.value=want;if(ss.id==='emSeg'){if(ss.onchange)ss.onchange();}else{mListId=want;mListName=(ss.selectedOptions[0]&&ss.selectedOptions[0].getAttribute('data-n'))||'';}}}}genHtml=null;document.getElementById('cPrev').innerHTML='';}
+ var pickAll=null,pickSel=[];
+ function pickFmt(n){return n?('R$ '+Number(n).toFixed(2).replace('.',',')):'';}
+ function pickRender(){var box=document.getElementById('cPick');if(!box)return;var hint=document.getElementById('cPickHint');
+  if(!pickAll){box.innerHTML='<div class="em-hint">carregando produtos…</div>';return;}
+  pickSel=pickSel.filter(function(id){return pickAll.some(function(x){return String(x.id)===id;});});
+  var q=(document.getElementById('cPickQ').value||'').trim().toLowerCase();
+  var list=pickAll.filter(function(x){return !q||String(x.name).toLowerCase().indexOf(q)>=0;});
+  box.innerHTML=list.map(function(x){var i=pickSel.indexOf(String(x.id));var pr=(x.promo&&x.price&&x.promo<x.price)?x.promo:x.price;
+   return '<div class="em-pi'+(i>=0?' on':'')+'" data-id="'+esc(String(x.id))+'">'+(i>=0?'<span class="em-n">'+(i+1)+'</span>':'')+(x.image?'<img src="'+esc(x.image)+'" loading="lazy">':'<img>')+'<div><b>'+esc(x.name)+'</b>'+pickFmt(pr)+'</div></div>';}).join('')||'<div class="em-hint">nenhum produto encontrado</div>';
+  hint.textContent=pickSel.length?(pickSel.length+' de 4 marcados. Clique de novo pra desmarcar.'):'Nenhum marcado: o e-mail usa os produtos padrão do modelo.';
+  Array.prototype.forEach.call(box.querySelectorAll('.em-pi'),function(el){el.onclick=function(){var id=el.getAttribute('data-id');var i=pickSel.indexOf(id);
+   if(i>=0)pickSel.splice(i,1);else{if(pickSel.length>=4){hint.textContent='Máximo de 4 produtos. Desmarque um antes.';return;}pickSel.push(id);}
+   if(genHtml){genHtml=null;document.getElementById('cPrev').innerHTML='';document.getElementById('cState').textContent='produtos mudaram, gere a prévia de novo';}
+   pickRender();};});}
+ async function pickLoad(){if(pickAll)return pickRender();pickRender();
+  try{var pl=await nsapi({action:'products',clientId:CLI.id,per:50});pickAll=(pl.products||[]);
+   pickSel=pickSel.filter(function(id){return pickAll.some(function(x){return String(x.id)===id;});});pickRender();}
+  catch(e){document.getElementById('cPick').innerHTML='<div class="em-hint">não consegui carregar os produtos: '+esc(e.message||'')+'</div>';}}
+ function pickSync(){var on=document.getElementById('cProds').checked;document.getElementById('cPickWrap').style.display=on?'':'none';if(on)pickLoad();}
+ function pickChosen(){if(!pickAll)return [];return pickSel.map(function(id){return pickAll.find(function(x){return String(x.id)===id;});}).filter(Boolean);}
+ function applyKind(k){var d=Object.assign({},KINDS[k]||KINDS.generico,presetFor(CLI,k)||{});curPreset=d;document.getElementById('cSubj').value=d.subject;document.getElementById('cHead').value=d.headline;document.getElementById('cSub').value=d.sub;document.getElementById('cBody').value=d.body;document.getElementById('cCoupon').value=d.coupon;document.getElementById('cDisc').value=d.discount||'';document.getElementById('cCta').value=d.cta;document.getElementById('cProds').checked=!!d.products;var ut=document.getElementById('cUtm');if(ut)ut.value=d.utm||(k+'-'+new Date().toISOString().slice(0,7)).toLowerCase();var bh=document.getElementById('cBannerHint');if(bh)bh.style.display=d.bannerUrl?'':'none';if(d.seg&&SEGS&&SEGS[d.seg]){var ss=document.getElementById('emSeg')||document.getElementById('emList');if(ss){var want=String(SEGS[d.seg]);var has=Array.prototype.some.call(ss.options,function(o){return o.value===want;});if(has){ss.value=want;if(ss.id==='emSeg'){if(ss.onchange)ss.onchange();}else{mListId=want;mListName=(ss.selectedOptions[0]&&ss.selectedOptions[0].getAttribute('data-n'))||'';}}}}genHtml=null;document.getElementById('cPrev').innerHTML='';pickSel=(d.productIds||[]).map(String).slice(0,4);pickSync();}
+ document.getElementById('cProds').onchange=pickSync;document.getElementById('cPickQ').oninput=pickRender;
  document.getElementById('cKind').onchange=function(){applyKind(this.value);};
  applyKind('promo');
  document.getElementById('cBtnTarget').onchange=function(){document.getElementById('cBtnUrlWrap').style.display=this.value==='custom'?'':'none';};
@@ -368,7 +389,8 @@ window.renderEmail=async function(box,ctx){
    var kd=document.getElementById('cKind').value;var kdef=KINDS[kd]||{};
    if(kdef.tpl==='primeira'){
     var pr=curPreset||{};var prods=[];
-    if(document.getElementById('cProds').checked){var pl=await nsapi({action:'products',clientId:CLI.id,per:50});var all=pl.products||[];
+    if(document.getElementById('cProds').checked&&pickSel.length){if(!pickAll)await pickLoad();prods=pickChosen().map(function(x){return {name:(pr.names&&pr.names[x.id])||x.name,price:x.price,image:x.image,url:x.url,note:(pr.notes&&pr.notes[x.id])||''};});}
+    else if(document.getElementById('cProds').checked){var pl=await nsapi({action:'products',clientId:CLI.id,per:50});var all=pl.products||[];
      if(pr.productIds&&pr.productIds.length){pr.productIds.forEach(function(id){var f=all.find(function(x){return String(x.id)===String(id);});if(f)prods.push(f);});}
      if(prods.length<4){all.forEach(function(x){if(prods.length<4&&prods.indexOf(x)<0&&!/clube|assinatura/i.test(x.name))prods.push(x);});}
      prods=prods.slice(0,4).map(function(x){return {name:(pr.names&&pr.names[x.id])||x.name,price:x.price,image:x.image,url:x.url,note:(pr.notes&&pr.notes[x.id])||''};});}
@@ -389,7 +411,7 @@ window.renderEmail=async function(box,ctx){
      discountPct:parseInt(document.getElementById('cDisc').value,10)||0,ctaText:document.getElementById('cCta').value.trim(),
      btnTarget:document.getElementById('cBtnTarget').value,btnUrl:(document.getElementById('cBtnUrl')?document.getElementById('cBtnUrl').value.trim():''),
      utmCampaign:document.getElementById('cUtm').value.trim(),
-     showProducts:document.getElementById('cProds').checked,subject:document.getElementById('cSubj').value.trim()});
+     showProducts:document.getElementById('cProds').checked,products:(document.getElementById('cProds').checked&&pickSel.length)?pickChosen().map(function(x){return {id:x.id,name:x.name,price:x.price,promo:x.promo,image:x.image,url:x.url};}):undefined,subject:document.getElementById('cSubj').value.trim()});
    genHtml=r.html;
    document.getElementById('cPrev').innerHTML='<div class="em-hint" style="margin-bottom:6px">Prévia — o nome é só exemplo. Na campanha real, cada pessoa recebe o próprio nome (campo NOME da lista).</div><iframe style="width:100%;height:560px;border:1px solid var(--c-line,#e3e7ee);border-radius:10px;background:#fff"></iframe>';
    document.getElementById('cPrev').querySelector('iframe').srcdoc=genHtml.replace(/\{NOME\}/g,'Ana');
