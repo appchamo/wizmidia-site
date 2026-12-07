@@ -34,6 +34,7 @@ function css(){
  '.wa-bar{height:10px;background:var(--c-line,#eee);border-radius:6px;overflow:hidden;margin-top:12px}.wa-bar i{display:block;height:100%;background:#00a884;width:0;transition:width .3s}'+
  '.wa-modal .wa-bt{color:#111b21;background:#fff;border-color:#d5dbe5}.wa-modal .wa-bt.pri{color:#fff;background:#00a884;border-color:#00a884}'+
  '.wa-modal .wa-dl{background:#f6f8fa;border-color:#e3e7ee;color:#111b21}.wa-modal .wa-lb{color:#667085}.wa-modal h3{color:#111b21}'+
+ '.wa-more{display:block;margin:8px auto 0;border:1px solid var(--c-line,#e3e7ee);background:var(--c-bg2,#fff);color:inherit;border-radius:20px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}.wa-hide{display:none!important}'+
  '.wa-note{font-size:12px;color:#667085;margin-top:6px;line-height:1.45}.wa-row2{display:flex;gap:8px;align-items:center}.wa-row2 .wa-inn{flex:1;min-width:0}.wa-row2 .wa-bt{white-space:nowrap}';
  document.head.appendChild(s);
 }
@@ -174,7 +175,7 @@ window.renderWhatsApp=async function(box,ctx){
    envios=r2.data||[];
    var r3=await sb.from('ns_pedidos').select('order_id,numero,nome,wa,total,cupom,feito_em').eq('client_id',CLI.id).eq('pago',true).gte('feito_em',minIni).order('feito_em',{ascending:false}).limit(5000);
    pedidos=r3.data||[];
-   var r4=await sb.from('ns_pedidos').select('order_id,numero,nome,rastreio_cod,rastreio_url,enviado_em,wa_rastreio_em,wa_rastreio_msgid,wa_rastreio_erro').eq('client_id',CLI.id).not('rastreio_cod','is',null).order('enviado_em',{ascending:false}).limit(60);
+   var r4=await sb.from('ns_pedidos').select('order_id,numero,nome,rastreio_cod,rastreio_url,enviado_em,wa_rastreio_em,wa_rastreio_msgid,wa_rastreio_erro').eq('client_id',CLI.id).not('rastreio_cod','is',null).not('enviado_em','is',null).order('enviado_em',{ascending:false,nullsFirst:false}).limit(1000);
    rastreios=r4.data||[];
   }
  }catch(e){box.innerHTML='<div class="card"><div class="rep-empty">Erro ao carregar: '+esc(e.message||e)+'</div></div>';return;}
@@ -204,7 +205,7 @@ window.renderWhatsApp=async function(box,ctx){
     '<div class="wa-kpi"><div class="l">Não enviados</div><div class="v">'+(semFone+falhR)+'</div><div class="s">'+semFone+' sem telefone · '+falhR+' com erro</div></div>'+
    '</div>';
    if(rastreios.length){
-    h2+='<table class="wa-tbl"><thead><tr><th>Pedido</th><th>Cliente</th><th>Código</th><th>Enviado</th><th>Aviso</th></tr></thead><tbody>'+rastreios.slice(0,20).map(function(p){
+    h2+='<table class="wa-tbl"><thead><tr><th>Pedido</th><th>Cliente</th><th>Código</th><th>Enviado</th><th>Aviso</th></tr></thead><tbody>'+rastreios.map(function(p){
      var e=byMsg[p.wa_rastreio_msgid];var st=p.wa_rastreio_em?(e&&e.lido_em?'✓ lido':(e&&e.entregue_em?'✓ entregue':'enviado '+fdt(p.wa_rastreio_em))):(p.wa_rastreio_erro==='sem_telefone'?'sem telefone':(p.wa_rastreio_erro?'erro':'—'));
      return '<tr><td>#'+esc(p.numero)+'</td><td>'+esc(p.nome||'')+'</td><td>'+(p.rastreio_url?'<a href="'+esc(p.rastreio_url)+'" target="_blank">'+esc(p.rastreio_cod)+'</a>':esc(p.rastreio_cod||''))+'</td><td>'+fdt(p.enviado_em)+'</td><td>'+st+'</td></tr>';}).join('')+'</tbody></table>';
     h2+='<div class="wa-hint">"—" = pedido enviado antes da ativação do aviso automático (não recebe mensagem).</div>';
@@ -241,8 +242,8 @@ window.renderWhatsApp=async function(box,ctx){
    '<div class="wa-kpi"><div class="l">Custo</div><div class="v">'+money(custo)+'</div><div class="s">'+money(c.custo_unit||0)+'/msg</div></div>'+
    '<div class="wa-kpi win"><div class="l">ROAS</div><div class="v">'+(custo?roas.toFixed(1)+'x':'—')+'</div></div>'+
   '</div>';
-  if(cli.length){h+='<table class="wa-tbl"><thead><tr><th>Quem respondeu</th><th>Botão</th><th>Quando</th></tr></thead><tbody>'+cli.slice(0,20).map(function(e){return '<tr><td>'+esc(e.nome||e.wa)+'</td><td>'+esc(e.clique)+'</td><td>'+fdt(e.clique_em)+'</td></tr>';}).join('')+'</tbody></table>';}
-  if(vend.length){h+='<div class="wa-list">'+vend.slice(0,15).map(function(p){return '<div class="wa-li"><span class="n">'+esc(p.nome||p.wa||'')+' <span class="m">#'+esc(p.numero)+(p.cupom?' · cupom '+esc(p.cupom):'')+'</span></span><span class="m">'+fdt(p.feito_em)+'</span><span class="v">'+money(p.total)+'</span></div>';}).join('')+'</div>';}
+  if(cli.length){h+='<table class="wa-tbl"><thead><tr><th>Quem respondeu</th><th>Botão</th><th>Quando</th></tr></thead><tbody>'+cli.map(function(e){return '<tr><td>'+esc(e.nome||e.wa)+'</td><td>'+esc(e.clique)+'</td><td>'+fdt(e.clique_em)+'</td></tr>';}).join('')+'</tbody></table>';}
+  if(vend.length){h+='<div class="wa-list">'+vend.map(function(p){return '<div class="wa-li"><span class="n">'+esc(p.nome||p.wa||'')+' <span class="m">#'+esc(p.numero)+(p.cupom?' · cupom '+esc(p.cupom):'')+'</span></span><span class="m">'+fdt(p.feito_em)+'</span><span class="v">'+money(p.total)+'</span></div>';}).join('')+'</div>';}
   if(cup&&!excl&&cupSem.length){h+='<div class="wa-hint">Outras '+cupSem.length+' venda(s) usaram o cupom '+esc(cup)+' sem ter recebido esta mensagem (vieram por outro canal) — não entram na conta do WhatsApp.</div>';}
   if(isAdmin){h+='<div class="wa-hint"><span class="wa-cost">Custo por mensagem: R$ <input type="number" step="0.01" value="'+esc(c.custo_unit||0)+'" data-camp="'+c.id+'" class="wa-cu"> <span>(estimativa — ajuste pelo valor real da fatura da Meta)</span></span></div>';}
   return h+'</div>';
@@ -268,6 +269,8 @@ window.renderWhatsApp=async function(box,ctx){
  html+='<div class="card csec"><h2>'+ICO_WA+'Campanhas de WhatsApp</h2>'+cards+
   '<div class="wa-hint">Como contamos: <b>venda atribuída</b> = pedido pago na loja dentro da janela da campanha feito por um número que recebeu a mensagem (quando o cupom é exclusivo do WhatsApp, vendas com o cupom também contam). <b>Respostas</b> são toques nos botões de resposta rápida; a Meta não informa cliques no botão de link ("Ver os cafés"). Entregas e leituras atualizam em tempo real pelo webhook; pedidos da loja sincronizam a cada 30 min.</div></div>';
  box.innerHTML=html;
+ // listas compridas: mostra 5 e um botão Expandir lista / Ocultar lista
+ (function(){var LIM=5;box.querySelectorAll('.wa-tbl tbody,.wa-list').forEach(function(el){var rows=Array.prototype.slice.call(el.children);if(rows.length<=LIM)return;var aberto=false;var bt=document.createElement('button');bt.type='button';bt.className='wa-more';var pinta=function(){rows.forEach(function(r,i){r.classList.toggle('wa-hide',!aberto&&i>=LIM);});bt.textContent=aberto?'Ocultar lista':'Expandir lista ('+rows.length+')';};bt.onclick=function(){aberto=!aberto;pinta();};pinta();var alvo=el.tagName==='TBODY'?el.parentNode:el;alvo.parentNode.insertBefore(bt,alvo.nextSibling);});})();
  if(isAdmin){box.querySelectorAll('.wa-cu').forEach(function(inp){inp.onchange=async function(){var v=Number(inp.value)||0;try{await sb.from('wa_campanhas').update({custo_unit:v}).eq('id',inp.dataset.camp);window.renderWhatsApp(box,ctx);}catch(e){alert('Não salvou: '+(e.message||e));}};});}
  var nova=box.querySelector('#waNova');
  if(nova)nova.onclick=function(){var k=(box.querySelector('#waPub')||{}).value;var p=PUBLICOS.filter(function(x){return x.k===k;})[0]||PUBLICOS[0];waAbreDisparo(p);};
