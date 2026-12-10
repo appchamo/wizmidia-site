@@ -60,4 +60,9 @@ async function injectFunnel(){
   }catch(e){}
 }
 // se a Visao Geral ja estava na tela quando este arquivo chegou, refaz os cards e o funil
-(function(){try{if(typeof REP==='undefined'||!REP||!REP.D)return;if(!document.getElementById('repKpis'))return;injectLojaStats();injectFunnel();}catch(e){}})();
+(function(){try{
+  if(typeof REP==='undefined'||!REP||!REP.D||!document.getElementById('repKpis'))return;
+  const geral=document.body.classList.contains('cli-ui')?((REP.cliSec||'geral')==='geral'):(REP.source==='TOTAL');
+  if(!geral)return;
+  injectLojaStats();injectFunnel();
+}catch(e){}})();
