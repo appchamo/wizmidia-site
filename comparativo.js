@@ -334,3 +334,6 @@
     })();
   }catch(e){}
 })();
+
+// Visao Geral (marketing): carrega /mkt.js, que troca os cards de loja pelas vendas do marketing.
+(function(){try{if(document.querySelector('script[src="/mkt.js"]'))return;var s=document.createElement('script');s.src='/mkt.js';document.head.appendChild(s);}catch(e){}})();
