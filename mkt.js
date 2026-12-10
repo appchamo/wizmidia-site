@@ -1,10 +1,10 @@
 /* Wiz Midia: Visao Geral so com vendas do MARKETING (anuncios Meta + e-mail + WhatsApp API + Instagram organico).
    Substitui injectLojaStats/injectFunnel do index_3.html (carregado pelo comparativo.js). */
-(function(){var st=document.createElement('style');st.textContent=".mkt-canais{margin-bottom:16px}.mkt-tbl{width:100%;border-collapse:collapse;font-size:14px}.mkt-tbl th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#64748b);padding:8px 10px;border-bottom:1px solid var(--line,#e5e7eb)}.mkt-tbl td{padding:10px;border-bottom:1px solid var(--line,#e5e7eb)}.mkt-tbl td:nth-child(n+2),.mkt-tbl th:nth-child(n+2){text-align:right}.mkt-tbl tr.tot td{font-weight:800;border-bottom:0}.mkt-nota{font-size:12px;color:var(--muted,#64748b);margin-top:10px}";document.head.appendChild(st);})();
+(function(){var st=document.createElement('style');st.textContent=".mkt-canais{margin-bottom:16px}.mkt-tbl{width:100%;border-collapse:collapse;font-size:14px}.mkt-tbl th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#64748b);padding:8px 10px;border-bottom:1px solid var(--line,#e5e7eb)}.mkt-tbl td{padding:10px;border-bottom:1px solid var(--line,#e5e7eb)}.mkt-tbl td:nth-child(n+2),.mkt-tbl th:nth-child(n+2){text-align:right}.mkt-tbl tr.tot td{font-weight:800;border-bottom:0}.mkt-nota{font-size:12px;color:var(--muted,#64748b);margin-top:10px}#repContent[data-mkt-wait]>*:not(.mkt-wait){display:none!important}";document.head.appendChild(st);})();
 // Visao Geral: so vendas do MARKETING (anuncios Meta + e-mail + WhatsApp API + Instagram organico).
 // Meta vem do relatorio (Compras/Faturamento atribuidos pela Meta); o resto vem da funcao mkt-stats.
-function mktStats(){
-  const days=REP.range||30;
+function mktStats(d){
+  const days=d||REP.range||30;
   if(REP._mkt&&REP._mkt.days===days&&REP._mkt.cid===CLIENT.id)return REP._mkt.p;
   const p=(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return null;
     const r=await fetch(SUPA_URL+'/functions/v1/mkt-stats',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({clientId:CLIENT.id,days})});
@@ -58,6 +58,41 @@ async function injectFunnel(){
     steps.push({l:'Compras do marketing',v:Math.round(compras)});
     renderFunnel(steps);
   }catch(e){}
+}
+// Tela inteira de uma vez: na Visao Geral, segura a tela (mostrando "Puxando os dados...") ate os cards
+// e o funil do marketing estarem prontos, em vez de mostrar a versao antiga e trocar depois.
+// Os dados do marketing comecam a carregar junto com o pedido ao vivo da Meta.
+let _mktJobs=[];
+const _ils0=injectLojaStats,_ifn0=injectFunnel;
+injectLojaStats=function(){const p=_ils0.apply(this,arguments);_mktJobs.push(p);return p;};
+injectFunnel=function(){const p=_ifn0.apply(this,arguments);_mktJobs.push(p);return p;};
+function mktSydra(){try{return CLIENT.slug==='sydra'||String(CLIENT.id)==='06b0c919-1d58-4a00-add5-17bc738a92a9';}catch(e){return true;}}
+function mktHold(orig,isGeral){
+  return function(){
+    const box=document.getElementById('repContent');
+    const hold=!!box&&isGeral()&&!mktSydra();
+    _mktJobs=[];
+    if(hold){box.setAttribute('data-mkt-wait','1');}
+    let r;try{r=orig.apply(this,arguments);}catch(e){if(box)box.removeAttribute('data-mkt-wait');throw e;}
+    if(hold){
+      const jobs=_mktJobs.slice();
+      if(!jobs.length){box.removeAttribute('data-mkt-wait');return r;}
+      const w=document.createElement('div');w.className='card mkt-wait';w.innerHTML='<div class="rep-empty">Puxando os dados do período… pode levar alguns segundos.</div>';
+      box.insertBefore(w,box.firstChild);
+      const show=()=>{if(w.parentNode)w.remove();box.removeAttribute('data-mkt-wait');};
+      Promise.race([Promise.all(jobs),new Promise(ok=>setTimeout(ok,12000))]).then(show,show);
+    }
+    return r;
+  };
+}
+if(typeof window.renderCli==='function'){window.renderCli=mktHold(window.renderCli,()=>document.body.classList.contains('cli-ui')&&(REP.cliSec||'geral')==='geral');}
+if(typeof window.renderSource==='function'){window.renderSource=mktHold(window.renderSource,()=>!document.body.classList.contains('cli-ui')&&REP.source==='TOTAL');}
+if(typeof window.loadRangeLive==='function'){
+  const _lrl=window.loadRangeLive;
+  window.loadRangeLive=function(payload){
+    try{const n=parseInt(payload&&payload.preset,10);if(n>0&&typeof CLIENT!=='undefined'&&CLIENT&&!mktSydra())mktStats(n);}catch(e){}
+    return _lrl.apply(this,arguments);
+  };
 }
 // se a Visao Geral ja estava na tela quando este arquivo chegou, refaz os cards e o funil
 (function(){try{
