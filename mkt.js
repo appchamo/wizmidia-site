@@ -1,5 +1,5 @@
 /* Wiz Midia: Visao Geral so com vendas do MARKETING (anuncios Meta + e-mail + WhatsApp API + Instagram organico).
-   Substitui injectLojaStats/injectFunnel do index_3.html (carregado logo depois dele, via automacoes.js). */
+   Substitui injectLojaStats/injectFunnel do index_3.html (carregado pelo comparativo.js). */
 (function(){var st=document.createElement('style');st.textContent=".mkt-canais{margin-bottom:16px}.mkt-tbl{width:100%;border-collapse:collapse;font-size:14px}.mkt-tbl th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#64748b);padding:8px 10px;border-bottom:1px solid var(--line,#e5e7eb)}.mkt-tbl td{padding:10px;border-bottom:1px solid var(--line,#e5e7eb)}.mkt-tbl td:nth-child(n+2),.mkt-tbl th:nth-child(n+2){text-align:right}.mkt-tbl tr.tot td{font-weight:800;border-bottom:0}.mkt-nota{font-size:12px;color:var(--muted,#64748b);margin-top:10px}";document.head.appendChild(st);})();
 // Visao Geral: so vendas do MARKETING (anuncios Meta + e-mail + WhatsApp API + Instagram organico).
 // Meta vem do relatorio (Compras/Faturamento atribuidos pela Meta); o resto vem da funcao mkt-stats.
@@ -27,6 +27,7 @@ async function injectLojaStats(){
     if(j.organico)ch.push(['Instagram orgânico',j.organico]);
     const totP=ch.reduce((a,c)=>a+(Number(c[1].pedidos)||0),0),totR=ch.reduce((a,c)=>a+(Number(c[1].receita)||0),0);
     if(!totP&&!totR)return;
+    grid.querySelectorAll('.rep-kpi-loja').forEach(c=>c.remove());
     const money=v=>'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     const card=(l,v)=>{const d=document.createElement('div');d.className='rep-kpi rep-kpi-loja';d.innerHTML='<div class="l">'+l+'</div><div class="v">'+v+'</div>';return d;};
     grid.insertBefore(card('Faturamento do marketing',money(totR)),grid.firstChild);
@@ -58,3 +59,5 @@ async function injectFunnel(){
     renderFunnel(steps);
   }catch(e){}
 }
+// se a Visao Geral ja estava na tela quando este arquivo chegou, refaz os cards e o funil
+(function(){try{if(typeof REP==='undefined'||!REP||!REP.D)return;if(!document.getElementById('repKpis'))return;injectLojaStats();injectFunnel();}catch(e){}})();
