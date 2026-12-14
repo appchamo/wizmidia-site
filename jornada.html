@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jornada do cliente · Wiz Mídia</title>
+<meta name="description" content="Veja, passo a passo, tudo que a Wiz Mídia faz desde o primeiro dia até chegar na sua meta, em cada plano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#000; --ink:#fff; --muted:rgba(255,255,255,.66);
+    --green:#3EDC71; --green-deep:#25B457; --green-text:#63E894;
+    --line:rgba(255,255,255,.12); --card:rgba(255,255,255,.04); --glow:rgba(62,220,113,.18);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Poppins',system-ui,-apple-system,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;}
+  a{color:inherit}
+  .wrap{max-width:920px; margin:0 auto; padding:0 20px;}
+
+  /* topo */
+  .top{display:flex; align-items:center; justify-content:space-between; padding:22px 0;}
+  .logo{font-weight:700; font-size:20px; letter-spacing:-.01em; text-decoration:none}
+  .logo span{color:var(--green)}
+  .top a.mini{font-size:13px; color:var(--muted); text-decoration:none}
+  .top a.mini:hover{color:var(--ink)}
+
+  .hero{padding:44px 0 30px; text-align:center;}
+  .eyebrow{display:inline-flex; align-items:center; gap:10px; text-transform:uppercase; letter-spacing:.24em; font-size:12px; font-weight:600; color:var(--green-text);}
+  .eyebrow .dot{width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 6px rgba(62,220,113,.15)}
+  h1{font-weight:700; font-size:clamp(32px,6.2vw,56px); line-height:1.06; letter-spacing:-.02em; margin:16px auto 14px; max-width:16ch;}
+  h1 span{color:var(--green)}
+  .sub{color:var(--muted); font-size:clamp(15px,2.2vw,17px); max-width:52ch; margin:0 auto;}
+
+  /* seletor de plano */
+  .planos{position:sticky; top:0; z-index:10; padding:18px 0 12px; background:rgba(0,0,0,.92); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .tabs{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .tab{position:relative; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:16px; padding:16px 12px; font-family:inherit; text-align:center; transition:border-color .2s, background .2s, transform .15s;}
+  .tab:hover{border-color:rgba(255,255,255,.3)}
+  .tab:active{transform:translateY(1px)}
+  .tab .nm{display:block; font-weight:700; font-size:clamp(14px,2.6vw,19px); line-height:1.2}
+  .tab .ds{display:block; font-size:12px; color:var(--muted); margin-top:4px; line-height:1.35}
+  .tab .rec{position:absolute; top:-9px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:10.5px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; background:var(--green); color:#06210F; padding:2px 9px; border-radius:20px;}
+  .tab[aria-selected="true"]{border-color:var(--green); background:rgba(62,220,113,.10); box-shadow:0 0 0 1px var(--green) inset, 0 10px 30px var(--glow);}
+  .tab[aria-selected="true"] .ds{color:rgba(255,255,255,.85)}
+
+  /* resumo do plano */
+  .resumo{margin:26px 0 8px; border:1px solid var(--line); border-radius:18px; padding:20px 22px; background:var(--card);}
+  .resumo .lb{font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--green-text); font-weight:600}
+  .resumo h2{margin:4px 0 6px; font-size:clamp(22px,3.6vw,30px); line-height:1.2; letter-spacing:-.01em}
+  .resumo p{margin:0; color:var(--muted); font-size:15px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .chip{font-size:12.5px; border:1px solid var(--line); border-radius:20px; padding:5px 12px; color:rgba(255,255,255,.88)}
+  .chip.inc{border-color:rgba(62,220,113,.35); color:var(--green-text)}
+
+  /* linha do tempo */
+  .tl{position:relative; margin:28px 0 10px; padding-left:0; list-style:none;}
+  .tl::before{content:""; position:absolute; left:23px; top:8px; bottom:8px; width:2px;
+    background:linear-gradient(var(--green) 0%, rgba(62,220,113,.25) 100%); border-radius:2px;}
+  .st{position:relative; padding:0 0 22px 66px; opacity:0; transform:translateY(16px); transition:opacity .5s ease, transform .5s ease;}
+  .st.vis{opacity:1; transform:none}
+  .st .n{position:absolute; left:0; top:0; width:48px; height:48px; border-radius:50%; background:#000; border:2px solid var(--green);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; color:var(--green);}
+  .st .card{border:1px solid var(--line); background:var(--card); border-radius:16px; padding:16px 18px;}
+  .st .when{display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#06210F;
+    background:var(--green); padding:3px 10px; border-radius:20px;}
+  .st h3{margin:10px 0 4px; font-size:clamp(17px,2.6vw,20px); line-height:1.3}
+  .st p{margin:0; color:var(--muted); font-size:14.5px}
+  .st ul{margin:10px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px}
+  .st li{display:flex; gap:9px; font-size:14px; color:rgba(255,255,255,.88); line-height:1.45}
+  .st li svg{flex:0 0 auto; width:16px; height:16px; margin-top:3px; color:var(--green)}
+  .st.rec .n{border-style:dashed}
+  .st.meta{padding-bottom:0}
+  .st.meta::after{content:""; position:absolute; left:21px; top:50px; bottom:-10px; width:6px; background:var(--bg);}
+  .st.meta .n{background:var(--green); color:#06210F; border-color:var(--green); box-shadow:0 0 0 8px rgba(62,220,113,.15)}
+  .st.meta .n svg{width:24px; height:24px}
+  .st.meta .card{border-color:var(--green); background:linear-gradient(135deg, rgba(62,220,113,.16), rgba(62,220,113,.04));}
+  .st.meta .when{background:#fff}
+  .st.meta h3{font-size:clamp(20px,3.2vw,24px)}
+  .st.meta p{color:rgba(255,255,255,.9)}
+
+  .cta{text-align:center; padding:40px 0 70px}
+  .cta h2{font-size:clamp(24px,4.4vw,36px); line-height:1.15; margin:0 0 10px; letter-spacing:-.01em}
+  .cta p{color:var(--muted); margin:0 auto 22px; max-width:46ch}
+  .btn{display:inline-block; text-decoration:none; font-weight:700; font-size:15px; padding:15px 30px; border-radius:12px;
+    background:linear-gradient(90deg,var(--green),var(--green-deep)); color:#06210F; box-shadow:0 12px 30px rgba(62,220,113,.25); transition:filter .2s, transform .15s}
+  .btn:hover{filter:brightness(1.06)} .btn:active{transform:translateY(1px)}
+  .nota{font-size:12.5px; color:rgba(255,255,255,.45); margin-top:14px}
+  footer{border-top:1px solid var(--line); padding:22px 0 30px; text-align:center; font-size:12.5px; color:rgba(255,255,255,.5)}
+
+  @media (max-width:560px){
+    .tabs{gap:7px}
+    .tab{padding:14px 6px; border-radius:14px}
+    .tab .ds{display:none}
+    .tl::before{left:17px}
+    .st{padding-left:50px}
+    .st .n{width:36px; height:36px; font-size:14px}
+    .st.meta::after{left:15px; top:38px}
+    .st.meta .n svg{width:18px; height:18px}
+    .st .card{padding:14px 15px}
+    .resumo{padding:18px}
+  }
+  @media (prefers-reduced-motion:reduce){ .st{opacity:1; transform:none; transition:none} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="/comece-aqui">Wiz<span>.</span> Mídia</a>
+    <a class="mini" href="/comece-aqui#planos">Ver planos</a>
+  </div>
+
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span>Jornada do cliente</span>
+    <h1>Do primeiro dia até a <span>sua meta</span></h1>
+    <p class="sub">Escolha o plano e veja, passo a passo, tudo que a gente faz desde a primeira conversa até o seu negócio chegar onde você quer.</p>
+  </header>
+</div>
+
+<nav class="planos" aria-label="Escolha o plano">
+  <div class="wrap">
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="resumo" id="resumo" aria-live="polite"></section>
+  <ol class="tl" id="tl"></ol>
+
+  <section class="cta">
+    <h2 id="ctaH">Pronto pra começar?</h2>
+    <p>A gente analisa o seu negócio e monta o plano do jeito que você precisa. Sem compromisso, é só chamar.</p>
+    <a class="btn" id="ctaBtn" href="https://wa.me/5534997235274" target="_blank" rel="noopener">Falar com a Wiz</a>
+    <div class="nota">Os prazos são uma referência e podem mudar conforme o seu negócio.</div>
+  </section>
+</main>
+
+<footer>© Wiz Mídia · Patrocínio-MG</footer>
+
+<script>
+(function(){
+  var CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ALVO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>';
+
+  var PLANOS=[
+    {id:'brand', nome:'Brand', ds:'Conteúdo e marca',
+     titulo:'Sua marca presente e profissional todo dia',
+     texto:'Para quem quer redes sociais organizadas, com conteúdo bonito, vídeos e um planejamento que não deixa o perfil parado.',
+     inclui:['Design semanal (feed e story)','Copywriting','Captação e edição de vídeos','Planejamento de conteúdos','Bônus em datas sazonais'],
+     passos:[
+      {q:'Dia 1', t:'Conversa de início', p:'A gente conhece o seu negócio a fundo antes de criar qualquer coisa.',
+       i:['Quem é o seu cliente e como ele compra','Tom de voz e identidade visual da marca','Acesso às redes sociais e materiais que você já tem']},
+      {q:'Semana 1', t:'Planejamento do mês', p:'Montamos o calendário de conteúdo com tudo que vai sair.',
+       i:['Temas e formatos de cada semana','Datas sazonais do mês já previstas','Roteiros dos vídeos prontos pra gravar']},
+      {q:'Semana 2', t:'Captação de vídeos', p:'Nossa equipe vai até você e grava o material do mês.',
+       i:['Gravação com roteiro em mãos','Vídeos do seu produto, serviço e equipe']},
+      {q:'Toda semana', t:'Design e legendas', p:'Posts de feed e stories entregues toda semana, com texto que vende.',
+       i:['Artes no padrão da sua marca','Copywriting em cada legenda','Você aprova antes de publicar']},
+      {q:'Durante o mês', t:'Vídeos editados', p:'Os vídeos gravados viram Reels e stories editados no padrão Wiz.',
+       i:['Corte, legenda e trilha','Formatos certos pra cada rede']},
+      {q:'Datas sazonais', t:'Arte bônus', p:'Dia das Mães, Black Friday, Natal e outras datas ganham arte especial.', i:[]},
+      {q:'Fim do mês', t:'Revisão e próximo mês', p:'Olhamos o que funcionou melhor e já planejamos o mês seguinte em cima disso.', i:[]}
+     ],
+     meta:'Perfil ativo, com conteúdo toda semana que faz a sua marca ser lembrada e passar confiança pra quem chega.'},
+
+    {id:'growth', nome:'Growth', ds:'Conteúdo e anúncios',
+     titulo:'Anúncios no ar trazendo clientes pra você',
+     texto:'Tudo do Brand, mais tráfego pago no Meta, landing page e relatório semanal pra acompanhar o resultado de perto.',
+     inclui:['Tudo do Brand','Gestão de tráfego Meta','Landing page','Relatório semanal'],
+     passos:[
+      {q:'Dia 1', t:'Diagnóstico e meta', p:'Antes de anunciar, a gente entende o seu negócio e define onde quer chegar.',
+       i:['Produto ou serviço que mais dá lucro','Quanto investir em anúncio por mês','Meta clara de contatos ou vendas']},
+      {q:'Semana 1', t:'Estrutura de anúncios', p:'Deixamos tudo pronto pra medir cada real investido.',
+       i:['Conta de anúncios e pagamento configurados','Pixel e conversões instalados','Públicos montados']},
+      {q:'Semana 1 e 2', t:'Landing page', p:'Uma página feita pra transformar quem clica no anúncio em contato.', i:[]},
+      {q:'Semana 2', t:'Vídeos e criativos', p:'Gravamos e criamos os anúncios, junto com o conteúdo do mês.',
+       i:['Criativos em vídeo e imagem','Textos de anúncio testados']},
+      {q:'Semana 2 e 3', t:'Campanhas no ar', p:'Os anúncios começam a rodar no Instagram e no Facebook.', i:[]},
+      {q:'Toda semana', t:'Relatório semanal', p:'Você recebe os números da semana e o que vamos ajustar.',
+       i:['Investimento, contatos e custo por resultado','O que está funcionando e o que muda']},
+      {q:'Mês 2', t:'Otimização', p:'Pausamos o que não traz resultado e colocamos mais força no que funciona.', i:[]},
+      {q:'Mês 3', t:'Escala', p:'Com os anúncios validados, aumentamos o alcance pra trazer mais clientes.', i:[]}
+     ],
+     meta:'Anúncios trazendo clientes todo mês, com custo acompanhado semana a semana e crescimento com previsibilidade.'},
+
+    {id:'assessoria', nome:'Assessoria Oficial', ds:'Marketing completo', rec:true,
+     titulo:'O marketing inteiro da sua empresa trabalhando junto',
+     texto:'Tudo do Growth, mais Google e Meta Ads, automações com I.A., portal com dados em tempo real e assessoria lado a lado com o seu comercial.',
+     inclui:['Tudo do Growth','Tráfego Google Ads e Meta Ads','Portal Wiz Mídia','Automações e I.A.','Assessoria com o comercial','Criativos exclusivos e landing pages'],
+     passos:[
+      {q:'Dia 1', t:'Diagnóstico completo', p:'Analisamos o seu nicho, os seus produtos e como o seu time vende hoje.',
+       i:['Números atuais de vendas e clientes','Concorrentes e oportunidades do mercado','Meta de crescimento definida com você']},
+      {q:'Semana 1', t:'Plano de crescimento', p:'Você recebe o plano com a estratégia, os canais e as metas de cada etapa.', i:[]},
+      {q:'Semana 1', t:'Portal Wiz Mídia liberado', p:'Seu acesso exclusivo pra acompanhar o marketing em tempo real.',
+       i:['Investimento, contatos e vendas na tela','Resultado de cada campanha']},
+      {q:'Semana 1 e 2', t:'Estrutura montada', p:'Preparamos a base pra vender com consistência.',
+       i:['Pixel, conversões e catálogo de produtos','Landing pages e criativos exclusivos','Conteúdo do mês planejado e gravado']},
+      {q:'Semana 2', t:'Google e Meta no ar', p:'Campanhas rodando nos dois canais, cada uma com o seu objetivo.', i:[]},
+      {q:'Semana 3', t:'Automações e I.A.', p:'O cliente recebe a mensagem certa na hora certa, sem depender de alguém lembrar.',
+       i:['Recuperação de carrinho','Fluxos de recompra','Atendimento automático no WhatsApp']},
+      {q:'Semana 3 e 4', t:'Alinhamento com o comercial', p:'Trabalhamos junto com o seu time pra nenhum contato se perder.',
+       i:['Como e quando responder cada contato','Acompanhamento de quem virou venda']},
+      {q:'Toda semana', t:'Acompanhamento de perto', p:'Relatório semanal e dados atualizados no portal o tempo todo.', i:[]},
+      {q:'Todo mês', t:'Reunião de escala', p:'Sentamos juntos, olhamos os números e colocamos mais força no que mais vende.', i:[]}
+     ],
+     meta:'Marketing e comercial alinhados, com a operação girando e as vendas crescendo de forma previsível.'}
+  ];
+
+  var tabs=document.getElementById('tabs'), resumo=document.getElementById('resumo'), tl=document.getElementById('tl');
+  var ctaH=document.getElementById('ctaH'), ctaBtn=document.getElementById('ctaBtn');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  tabs.innerHTML=PLANOS.map(function(p){
+    return '<button class="tab" role="tab" type="button" id="tab-'+p.id+'" data-id="'+p.id+'" aria-selected="false">'+
+      (p.rec?'<span class="rec">Recomendado</span>':'')+'<span class="nm">'+esc(p.nome)+'</span><span class="ds">'+esc(p.ds)+'</span></button>';
+  }).join('');
+
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'}):null;
+
+  function render(id, rolar){
+    var p=PLANOS.filter(function(x){return x.id===id;})[0]||PLANOS[2];
+    Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute('aria-selected', b.getAttribute('data-id')===p.id?'true':'false');});
+    resumo.innerHTML='<div class="lb">Plano '+esc(p.nome)+'</div><h2>'+esc(p.titulo)+'</h2><p>'+esc(p.texto)+'</p>'+
+      '<div class="chips">'+p.inclui.map(function(x,i){return '<span class="chip'+(i===0&&/^Tudo do/.test(x)?' inc':'')+'">'+esc(x)+'</span>';}).join('')+'</div>';
+    var h=p.passos.map(function(s,i){
+      return '<li class="st"><span class="n">'+(i+1)+'</span><div class="card"><span class="when">'+esc(s.q)+'</span><h3>'+esc(s.t)+'</h3><p>'+esc(s.p)+'</p>'+
+        (s.i.length?'<ul>'+s.i.map(function(x){return '<li>'+CK+'<span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+'</div></li>';
+    }).join('');
+    h+='<li class="st meta"><span class="n">'+ALVO+'</span><div class="card"><span class="when">A meta</span><h3>Onde você chega</h3><p>'+esc(p.meta)+'</p></div></li>';
+    tl.innerHTML=h;
+    Array.prototype.forEach.call(tl.querySelectorAll('.st'),function(el){ if(io) io.observe(el); else el.classList.add('vis'); });
+    ctaH.textContent='Quero começar com o plano '+p.nome;
+    ctaBtn.textContent='Falar com a Wiz';
+    ctaBtn.href='https://wa.me/5534997235274?text='+encodeURIComponent('Quero começar com o plano '+p.nome);
+    try{history.replaceState(null,'','#'+p.id);}catch(e){}
+    if(rolar){var y=resumo.getBoundingClientRect().top+window.pageYOffset-96; window.scrollTo({top:y,behavior:'smooth'});}
+  }
+  tabs.addEventListener('click',function(e){var b=e.target.closest('.tab'); if(b) render(b.getAttribute('data-id'), true);});
+  var ini=(location.hash||'').replace('#','');
+  render(PLANOS.some(function(p){return p.id===ini;})?ini:'assessoria', false);
+})();
+</script>
+</body>
+</html>
