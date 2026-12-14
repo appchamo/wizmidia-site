@@ -137,7 +137,6 @@
     <h2 id="ctaH">Pronto pra começar?</h2>
     <p>A gente analisa o seu negócio e monta o plano do jeito que você precisa. Sem compromisso, é só chamar.</p>
     <a class="btn" id="ctaBtn" href="https://wa.me/5534997235274" target="_blank" rel="noopener">Falar com a Wiz</a>
-    <div class="nota">Os prazos são uma referência e podem mudar conforme o seu negócio.</div>
   </section>
 </main>
 
@@ -171,14 +170,13 @@
 
     {id:'growth', nome:'Growth', ds:'Conteúdo e anúncios',
      titulo:'Anúncios no ar trazendo clientes pra você',
-     texto:'Tudo do Brand, mais tráfego pago no Meta, landing page e relatório semanal pra acompanhar o resultado de perto.',
-     inclui:['Tudo do Brand','Gestão de tráfego Meta','Landing page','Relatório semanal'],
+     texto:'Tudo do Brand, mais tráfego pago no Meta e relatório semanal pra acompanhar o resultado de perto.',
+     inclui:['Tudo do Brand','Gestão de tráfego Meta','Relatório semanal'],
      passos:[
       {q:'Dia 1', t:'Diagnóstico e meta', p:'Antes de anunciar, a gente entende o seu negócio e define onde quer chegar.',
-       i:['Produto ou serviço que mais dá lucro','Quanto investir em anúncio por mês','Meta clara de contatos ou vendas']},
+       i:['Catálogo e margem','Quanto investir e meta de ROAS','Meta clara de faturamento']},
       {q:'Semana 1', t:'Estrutura de anúncios', p:'Deixamos tudo pronto pra medir cada real investido.',
        i:['Conta de anúncios e pagamento configurados','Pixel e conversões instalados','Públicos montados']},
-      {q:'Semana 1 e 2', t:'Landing page', p:'Uma página feita pra transformar quem clica no anúncio em contato.', i:[]},
       {q:'Semana 2', t:'Vídeos e criativos', p:'Gravamos e criamos os anúncios, junto com o conteúdo do mês.',
        i:['Criativos em vídeo e imagem','Textos de anúncio testados']},
       {q:'Semana 2 e 3', t:'Campanhas no ar', p:'Os anúncios começam a rodar no Instagram e no Facebook.', i:[]},
@@ -229,7 +227,7 @@
     resumo.innerHTML='<div class="lb">Plano '+esc(p.nome)+'</div><h2>'+esc(p.titulo)+'</h2><p>'+esc(p.texto)+'</p>'+
       '<div class="chips">'+p.inclui.map(function(x,i){return '<span class="chip'+(i===0&&/^Tudo do/.test(x)?' inc':'')+'">'+esc(x)+'</span>';}).join('')+'</div>';
     var h=p.passos.map(function(s,i){
-      return '<li class="st"><span class="n">'+(i+1)+'</span><div class="card"><span class="when">'+esc(s.q)+'</span><h3>'+esc(s.t)+'</h3><p>'+esc(s.p)+'</p>'+
+      return '<li class="st"><span class="n">'+(i+1)+'</span><div class="card"><span class="when">Etapa '+(i+1)+'</span><h3>'+esc(s.t)+'</h3><p>'+esc(s.p)+'</p>'+
         (s.i.length?'<ul>'+s.i.map(function(x){return '<li>'+CK+'<span>'+esc(x)+'</span></li>';}).join('')+'</ul>':'')+'</div></li>';
     }).join('');
     h+='<li class="st meta"><span class="n">'+ALVO+'</span><div class="card"><span class="when">A meta</span><h3>Onde você chega</h3><p>'+esc(p.meta)+'</p></div></li>';
