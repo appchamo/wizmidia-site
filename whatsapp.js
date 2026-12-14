@@ -89,7 +89,9 @@ window.renderWhatsApp=async function(box,ctx){
   var previa=pv.quantos||0;
   var cu=Number(st.custo_unit)||0;
   var nf=function(n){return (Number(n)||0).toLocaleString('pt-BR');};
-  var h='<div class="wa-dl"><span>Público</span><b>'+esc(label)+'</b><span>Vão receber</span><b>'+nf(previa)+'</b>'+(cu?'<span>Custo estimado</span><b>'+money(previa*cu)+' <span style="font-weight:400;color:#667085">('+money(cu)+' por mensagem)</span></b>':'')+'</div>';
+  // Meta cobra por categoria: utilidade/autenticacao ~R$ 0,035 no Brasil; marketing usa o custo da loja (padrao 0,34)
+  var custoDe=function(t){return (t&&(t.category==='UTILITY'||t.category==='AUTHENTICATION'))?0.035:cu;};
+  var h='<div class="wa-dl"><span>Público</span><b>'+esc(label)+'</b><span>Vão receber</span><b>'+nf(previa)+'</b>'+(cu?'<span>Custo estimado</span><b><span id="waCustoTot">'+money(previa*cu)+'</span> <span style="font-weight:400;color:#667085">(<span id="waCustoUn">'+money(cu)+'</span> por mensagem)</span></b>':'')+'</div>';
   h+='<div class="wa-note">Conta 1 mensagem por número de WhatsApp. Fica de fora quem não tem telefone no cadastro e quem pediu pra não receber.</div>';
   if(precisaCoex)h+='<div class="wa-alerta">⚠️ O WhatsApp da loja ainda não está conectado à API oficial (Coex). Enquanto não ligar, o disparo não sai.</div>';
   h+='<label class="wa-lb">Mensagem (template aprovado)</label>';
@@ -117,6 +119,7 @@ window.renderWhatsApp=async function(box,ctx){
    if(t&&t.vars>0){for(var i=1;i<=t.vars;i++){hh+='<label class="wa-lb">Variável {{'+i+'}}'+(i===1?' · deixe {nome} pra entrar o primeiro nome de cada cliente':'')+'</label><input class="wa-inn" id="waVar'+i+'" value="'+(i===1?'{nome}':'')+'"'+(i>1?' placeholder="o que entra no lugar de {{'+i+'}}"':'')+'>';}}
    if(t&&t.link_din){hh+='<label class="wa-lb">Link do botão "'+esc(t.link_texto||'')+'" · complete o final do endereço (vai igual pra todos)</label><div class="wa-row2"><span class="wa-note" style="white-space:nowrap;margin:0;align-self:center">'+esc(t.link_din)+'</span><input class="wa-inn" id="waBtnLink" placeholder="ex: produtos/"></div>';}
    if(t&&t.category==='UTILITY'){hh+='<div class="wa-note">Template de utilidade: foi feito pra aviso de pedido, não pra promoção.</div>';}
+   if(cu){var cun=custoDe(t),et=mb.querySelector('#waCustoTot'),eu=mb.querySelector('#waCustoUn');if(et)et.textContent=money(previa*cun);if(eu)eu.textContent='R$ '+cun.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:3});}
    vb.innerHTML=hh;
    Array.prototype.forEach.call(vb.querySelectorAll('input'),function(inp){inp.oninput=pintaPrev;});
    pintaPrev();
@@ -140,7 +143,7 @@ window.renderWhatsApp=async function(box,ctx){
    var params=lerParams();
    var nome=(mb.querySelector('#waNome')||{}).value||('Disparo '+label);
    var cupom=String((mb.querySelector('#waCupom')||{}).value||'').trim();
-   if(!confirm('Confirmar disparo de "'+t.name+'" pra '+nf(previa)+' pessoas no WhatsApp?'+(cu?'\n\nCusto estimado: '+money(previa*cu)+'.':'')+'\n\nDispara de verdade e não dá pra desfazer.'))return;
+   if(!confirm('Confirmar disparo de "'+t.name+'" pra '+nf(previa)+' pessoas no WhatsApp?'+(cu?'\n\nCusto estimado: '+money(previa*custoDe(t))+'.':'')+'\n\nDispara de verdade e não dá pra desfazer.'))return;
    enviando=true;mask.querySelector('.mx').style.display='none';
    mb.innerHTML='<div id="waProgTxt" style="font-size:13px;color:#667085">Criando campanha…</div><div class="wa-bar"><i id="waBar"></i></div><div class="wa-note">Não feche esta página até terminar.</div>';
    mf.innerHTML='';
