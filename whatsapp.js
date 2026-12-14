@@ -81,8 +81,9 @@ window.renderWhatsApp=async function(box,ctx){
    apiD({action:'previa',client_id:CLI.id,canal:'whatsapp',regra:regra})
   ]);
   var st=res[0]||{},tpl=res[1]||{},pv=res[2]||{};
-  // só template de marketing que o disparo consegue preencher (sem mídia no topo nem link dinâmico)
-  var templates=((tpl.itens)||[]).filter(function(t){return t.category==='MARKETING'&&t.simples!==false;});
+  // todos os templates aprovados que o disparo consegue preencher (sem mídia no topo nem botão de copiar código); link dinâmico vira um campo
+  var templates=((tpl.itens)||[]).filter(function(t){return t.head_ok!==undefined?(t.head_ok&&!t.copia):(t.category==='MARKETING'&&t.simples!==false);});
+  var catNome=function(c){return c==='UTILITY'?'utilidade':(c==='MARKETING'?'marketing':String(c||'').toLowerCase());};
   var precisaCoex=(!st.conectado)||(!!tpl.precisa_coex);
   var erroMeta=tpl.erro_meta||st.error||tpl.error||'';
   var previa=pv.quantos||0;
@@ -93,9 +94,9 @@ window.renderWhatsApp=async function(box,ctx){
   if(precisaCoex)h+='<div class="wa-alerta">⚠️ O WhatsApp da loja ainda não está conectado à API oficial (Coex). Enquanto não ligar, o disparo não sai.</div>';
   h+='<label class="wa-lb">Mensagem (template aprovado)</label>';
   if(!templates.length){
-   h+='<div class="wa-alerta" style="background:#f6f8fa;border-color:#e3e7ee;color:#667085">'+(precisaCoex?'Os templates aparecem aqui quando o WhatsApp da loja conectar.':(erroMeta?'Não consegui ler os templates: '+esc(erroMeta):'Nenhum template de marketing aprovado ainda. Crie e aprove um na Meta.'))+'</div>';
+   h+='<div class="wa-alerta" style="background:#f6f8fa;border-color:#e3e7ee;color:#667085">'+(precisaCoex?'Os templates aparecem aqui quando o WhatsApp da loja conectar.':(erroMeta?'Não consegui ler os templates: '+esc(erroMeta):'Nenhum template aprovado ainda. Crie e aprove um na Meta.'))+'</div>';
   }else{
-   h+='<select class="wa-selff" id="waTpl"><option value="">— escolher —</option>'+templates.map(function(t){return '<option value="'+esc(t.name)+'">'+esc(t.name)+'</option>';}).join('')+'</select><div id="waVars"></div><div class="wa-tplv" id="waTplV" style="display:none"></div>';
+   h+='<select class="wa-selff" id="waTpl"><option value="">— escolher —</option>'+templates.map(function(t){return '<option value="'+esc(t.name)+'">'+esc(t.name)+' · '+esc(catNome(t.category))+'</option>';}).join('')+'</select><div id="waVars"></div><div class="wa-tplv" id="waTplV" style="display:none"></div>';
    h+='<label class="wa-lb">Enviar um teste antes (opcional)</label><div class="wa-row2"><input class="wa-inn" id="waTesteNum" inputmode="numeric" placeholder="DDD + número, ex: 34999990000"><button class="wa-bt" type="button" id="waTesteBt">Enviar teste</button></div><div class="wa-note" id="waTesteMsg">Manda só pra esse número, pra você ver como a mensagem chega.</div>';
    h+='<label class="wa-lb">Cupom divulgado (opcional)</label><input class="wa-inn" id="waCupom" placeholder="ex: BLACK">';
   }
@@ -107,12 +108,15 @@ window.renderWhatsApp=async function(box,ctx){
   var tplSel=mb.querySelector('#waTpl');
   function curTpl(){return tplSel?templates.filter(function(x){return x.name===tplSel.value;})[0]:null;}
   function lerParams(){var t=curTpl(),out=[];if(!t)return out;for(var i=1;i<=t.vars;i++){var el=mb.querySelector('#waVar'+i);out.push(el?String(el.value||'').trim():'');}return out;}
-  function faltam(){return lerParams().some(function(p){return !p||p==='-';});}
+  function lerBotao(){var el=mb.querySelector('#waBtnLink');return el?String(el.value||'').trim().replace(/^\/+/,''):'';}
+  function faltam(){var t=curTpl();return lerParams().some(function(p){return !p||p==='-';})||(!!(t&&t.link_din)&&!lerBotao());}
   function fmtWa(t){return esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>');}
   function pintaPrev(){var t=curTpl(),v=mb.querySelector('#waTplV');if(!v)return;if(!t){v.style.display='none';return;}var ps=lerParams();v.style.display='';var corpo=(t.corpo||'').replace(/\{\{(\d+)\}\}/g,function(m,n){var p=ps[Number(n)-1];return p?p.replace(/\{nome\}/gi,'Maria'):m;});var h='<div class="wa-tpll">Prévia de como chega no WhatsApp</div><div class="wa-bub">';if(t.cabecalho)h+='<div class="hd">'+fmtWa(t.cabecalho)+'</div>';h+='<div class="bd">'+fmtWa(corpo)+'</div>';if(t.rodape)h+='<div class="ft">'+esc(t.rodape)+'</div>';h+='<div class="hr">agora</div>';(t.botoes||[]).forEach(function(b){h+='<div class="bt">'+(b.tipo==='URL'?'&#8599; ':'&#8617; ')+esc(b.texto)+'</div>';});h+='</div>';v.innerHTML=h;}
   if(tplSel)tplSel.onchange=function(){
    var t=curTpl(),vb=mb.querySelector('#waVars'),hh='';
    if(t&&t.vars>0){for(var i=1;i<=t.vars;i++){hh+='<label class="wa-lb">Variável {{'+i+'}}'+(i===1?' · deixe {nome} pra entrar o primeiro nome de cada cliente':'')+'</label><input class="wa-inn" id="waVar'+i+'" value="'+(i===1?'{nome}':'')+'"'+(i>1?' placeholder="o que entra no lugar de {{'+i+'}}"':'')+'>';}}
+   if(t&&t.link_din){hh+='<label class="wa-lb">Link do botão "'+esc(t.link_texto||'')+'" · complete o final do endereço (vai igual pra todos)</label><div class="wa-row2"><span class="wa-note" style="white-space:nowrap;margin:0;align-self:center">'+esc(t.link_din)+'</span><input class="wa-inn" id="waBtnLink" placeholder="ex: produtos/"></div>';}
+   if(t&&t.category==='UTILITY'){hh+='<div class="wa-note">Template de utilidade: foi feito pra aviso de pedido, não pra promoção.</div>';}
    vb.innerHTML=hh;
    Array.prototype.forEach.call(vb.querySelectorAll('input'),function(inp){inp.oninput=pintaPrev;});
    pintaPrev();
@@ -121,18 +125,18 @@ window.renderWhatsApp=async function(box,ctx){
   if(tb)tb.onclick=async function(){
    var msg=mb.querySelector('#waTesteMsg'),t=curTpl();
    if(!t){msg.textContent='Escolha o template primeiro.';return;}
-   if(faltam()){msg.textContent='Preencha as variáveis do template.';return;}
+   if(faltam()){msg.textContent='Preencha as variáveis do template'+(t.link_din?' e o link do botão':'')+'.';return;}
    var num=String((mb.querySelector('#waTesteNum')||{}).value||'').replace(/\D/g,'');
    if(num.length<10){msg.textContent='Número inválido. Use DDD + número.';return;}
    tb.disabled=true;msg.textContent='Enviando teste…';
-   var r=await apiD({action:'teste',client_id:CLI.id,template:t.name,params:lerParams(),to:num,nome:'Teste'});
+   var r=await apiD({action:'teste',client_id:CLI.id,template:t.name,params:lerParams(),botao:lerBotao(),to:num,nome:'Teste'});
    tb.disabled=false;
    msg.textContent=(r&&r.ok)?'Teste enviado. Confere no WhatsApp desse número.':('Não enviou: '+((r&&r.error)||'erro'));
   };
   var vai=mf.querySelector('#waVai');
   if(vai)vai.onclick=async function(){
    var t=curTpl();if(!t){alert('Escolha o template.');return;}
-   if(faltam()){alert('Preencha todas as variáveis do template.');return;}
+   if(faltam()){alert('Preencha todas as variáveis do template'+(t.link_din?' e o link do botão':'')+'.');return;}
    var params=lerParams();
    var nome=(mb.querySelector('#waNome')||{}).value||('Disparo '+label);
    var cupom=String((mb.querySelector('#waCupom')||{}).value||'').trim();
@@ -141,7 +145,7 @@ window.renderWhatsApp=async function(box,ctx){
    mb.innerHTML='<div id="waProgTxt" style="font-size:13px;color:#667085">Criando campanha…</div><div class="wa-bar"><i id="waBar"></i></div><div class="wa-note">Não feche esta página até terminar.</div>';
    mf.innerHTML='';
    var fecha=function(){enviando=false;mask.remove();window.renderWhatsApp(box,ctx);};
-   var cr=await apiD({action:'criar',client_id:CLI.id,canal:'whatsapp',template:t.name,nome:nome,segment_id:null,regra:regra,params:params,cupom:cupom});
+   var cr=await apiD({action:'criar',client_id:CLI.id,canal:'whatsapp',template:t.name,nome:nome,segment_id:null,regra:regra,params:params,botao:lerBotao(),cupom:cupom});
    if(!cr||cr.error||!cr.campaign_id){enviando=false;mask.querySelector('.mx').style.display='';mb.innerHTML='<div class="wa-alerta">'+esc((cr&&cr.error)||'não deu pra criar a campanha')+'</div>';mf.innerHTML='<button class="wa-bt" type="button" id="waFe">Fechar</button>';mf.querySelector('#waFe').onclick=close;return;}
    var cid=cr.campaign_id,alvos=cr.alvos||previa,guard=0,erroFim='',env=0,fal=0;
    while(guard++<400){
