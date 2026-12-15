@@ -45,6 +45,13 @@ async function injectLojaStats(){
 async function injectFunnel(){
   try{
     const el=document.getElementById('repFunnel');if(!el)return;
+    // Cliente de LEAD (sem compras/faturamento no relatorio): funil Visualizacoes > Alcance > Cliques > Contatos
+    {const S0=REP.D['TOTAL']||REP.D[REP.source]||{};const K0=S0.kpis||[];
+     const g0=rx=>{const k=K0.find(k=>rx.test((k.l||'').trim()));return k?repNum(k.v):null;};
+     if(g0(/^leads$/i)!=null&&g0(/^compras$/i)==null&&g0(/^faturamento$/i)==null){
+       const st=[];const v0=g0(/^visualiza[çc][õo]es$/i),a0=g0(/^alcance/i),c0=g0(/^cliques( no link)?$/i);
+       if(v0!=null)st.push({l:'Visualizações',v:v0});if(a0!=null)st.push({l:'Alcance',v:a0});if(c0!=null)st.push({l:'Cliques',v:c0});
+       st.push({l:'Contatos',v:g0(/^leads$/i)});renderFunnel(st);return;}}
     const j=await mktStats();
     if(!j||document.getElementById('repFunnel')!==el)return;
     const St=REP.D['TOTAL']||REP.D[REP.source]||{};
